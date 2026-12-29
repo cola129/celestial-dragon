@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="artifact-thumbnail" href="thumb.jpg"><title>Дракон Поднебесной</title>
+<meta name="description" content="Полёт на драконе над китайскими дворцами: объёмные облака, живой огонь, искры, пепел и дым, закат.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Kurale&family=Ma+Shan+Zheng&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff0d8;--red:#c3301b;--gold:#f2c46c;--deep:#14090a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#2a1212;color:var(--ink);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:700 17px/1 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:#2e1614b8;border:0;min-height:46px;padding:0 18px;border-radius:3px;cursor:pointer}
+button:hover{background:#fff0d836}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button[aria-pressed=true]{background:var(--gold);color:#2a1206}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000a;transition:opacity .5s}
+#hud.play{cursor:none}
+#cnt{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:9px;align-items:center;font-weight:800;font-size:18px;white-space:nowrap}
+#cnt i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff0d8b0}#cnt i.on{background:#ffb13c;box-shadow:0 0 12px 3px #ff7a1a}
+#msg{position:absolute;left:0;right:0;top:19%;text-align:center;font:400 clamp(24px,3.6vw,42px)/1.2 Kurale,"Alegreya Sans",serif;opacity:0;transition:opacity .7s;padding:0 18px;text-shadow:0 2px 16px #000c}
+#msg small{display:block;font:700 clamp(16px,1.7vw,19px)/1.4 "Alegreya Sans",sans-serif;margin-top:6px}
+#hp,#bo div{height:9px;border-radius:5px;background:#14090a99;box-shadow:0 0 0 1px #fff0d866;overflow:hidden}#hp i,#bo i{display:block;height:100%;transform-origin:0 50%;background:#7ed07a;transition:transform .2s}#hp{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 34px);width:210px;margin-left:-105px}#hp.low i{background:#ff4a34}
+#bo{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 58px);width:min(480px,70vw);transform:translateX(-50%);text-align:center;font:400 22px/1.3 Kurale,"Alegreya Sans",serif}#bo i{background:#d8402a}body.boss #msg{top:27%}
+#hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,#a0100000 45%,#a01000c0)}#hurt.dd{background:#0c0405;transition:opacity 1.6s 1s}#mf{position:absolute;left:0;top:0;width:0;height:0}#mf b{position:absolute;left:-10px;top:-10px;width:20px;height:20px;transform:rotate(45deg);border:3px solid #ff5a40;background:#ff30205a;box-shadow:0 0 0 1px #14090a99}#mf span{position:absolute;top:18px;left:-50px;width:100px;text-align:center;font:800 15px/1 "Alegreya Sans",sans-serif;color:#ffd0c4;font-variant-numeric:tabular-nums}
+#aim{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px;border:2px solid #fff0d8d8;border-radius:50%;box-shadow:0 0 0 1px #14090a66,inset 0 0 0 1px #14090a55}#aim::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff0d8;box-shadow:0 0 0 1px #14090a88}#aim.on{border-color:var(--gold);background:#ff8a2a40}#aim.on::after{background:#ff7a1a}#aim.f{border-color:#ff9a4a}
+#mk{position:absolute;left:0;top:0;width:0;height:0}#mk b{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:2px solid var(--gold);background:#ff8a2a55}#mk span{position:absolute;top:14px;left:-50px;width:100px;text-align:center;font:800 15px/1 "Alegreya Sans",sans-serif;font-variant-numeric:tabular-nums}
+#top{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}#top button{font-size:15px;min-height:44px;padding:0 14px;background:#14090a80}
+#hint{position:absolute;left:0;right:0;bottom:74px;text-align:center;font-weight:700;font-size:16px;transition:opacity 1s;padding:0 16px}
+#act{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:none;text-shadow:inherit;white-space:pre;font-size:17px;pointer-events:none}
+body.touch #act{pointer-events:auto;left:auto;transform:none;right:max(24px,env(safe-area-inset-right));bottom:232px;width:84px;height:84px;padding:0;border-radius:50%;font-size:16px;background:#14090a88;box-shadow:inset 0 0 0 2px #fff0d899;white-space:normal}
+@media(max-height:480px){body.touch #act{right:calc(max(22px,env(safe-area-inset-right)) + 112px);bottom:140px;width:74px;height:74px}}
+#touch{display:none}body.touch #touch{display:block}body.touch #aim,body.touch #hint{display:none}
+#touch button{position:absolute;pointer-events:auto;border-radius:50%;width:84px;height:84px;padding:0;background:#14090a88;box-shadow:inset 0 0 0 2px #fff0d899;touch-action:none}
+#tf{right:max(22px,env(safe-area-inset-right));bottom:118px;background:#c3301bd0!important;width:98px!important;height:98px!important}#tb{right:calc(max(22px,env(safe-area-inset-right)) + 104px);bottom:44px}#tj{right:calc(max(22px,env(safe-area-inset-right)) + 112px);bottom:146px}#tj[hidden]{display:none}@media(max-height:480px){#tj{right:calc(max(22px,env(safe-area-inset-right)) + 200px);bottom:92px}}
+#stick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff0d880;display:none}#stick i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#fff0d8b0}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;padding:clamp(18px,4.6vw,60px);padding-bottom:max(clamp(18px,4.4vw,52px),env(safe-area-inset-bottom));background:linear-gradient(12deg,#14090aea,#14090a90 34%,#14090a00 66%);touch-action:pan-y}
+#menu>*{flex:none}#menu h1{margin-top:auto!important}
+#menu h1{font:400 clamp(38px,7.2vw,86px)/1.02 Kurale,"Alegreya Sans",serif;margin:0;text-wrap:balance}
+#menu p{max-width:50ch;margin:12px 0 18px;font-size:clamp(17px,1.9vw,20px)}
+#han{position:absolute;right:clamp(18px,5vw,70px);top:clamp(18px,6vh,64px);writing-mode:vertical-rl;font:400 clamp(44px,9.5vh,104px)/1.05 "Ma Shan Zheng","STKaiti","KaiTi",serif;color:var(--gold);text-shadow:0 3px 20px #000a;margin:0!important}
+#han::after{content:"龍";display:inline-block;font-size:.42em;color:#ffe9cf;background:var(--red);padding:.18em .2em;margin-top:.35em;border-radius:4px}
+#load{font-weight:700;min-height:26px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.row>span{font-weight:700;min-width:92px;color:#ffdfae}
+#go{background:var(--red);font-size:20px;font-weight:800;min-height:54px;padding:0 34px}#go:hover{background:#dc4329}
+#lvp{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(16px,4vw,52px);padding-bottom:max(clamp(16px,4vw,48px),env(safe-area-inset-bottom));background:linear-gradient(0deg,#14090af0,#14090a99);overflow-y:auto;touch-action:pan-y}#lvp>*{flex:none}#lvp>h2{margin:auto 0 0;font:400 clamp(30px,5vw,58px)/1.1 Kurale,"Alegreya Sans",serif}#lvp p{margin:8px 0 0;font-size:19px}#lvp .row{margin-top:18px}#lvp .go{background:var(--red);font-size:19px;min-height:52px;padding:0 28px}#lvp .go:hover{background:#dc4329}
+#lvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin-top:14px;max-width:1120px}#lvl button{padding:0;min-height:46px;font-variant-numeric:tabular-nums}#lvl .dn{background:#4a5a2ec0}#lvl .bs{background:#a82815}#lvl button:disabled{opacity:.42;cursor:default}#lvl button[aria-pressed=true]{background:var(--gold)}
+#tm{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}#tm.lo{color:#ff6a50}
+#skp{position:fixed;left:0;bottom:0;top:0;width:min(440px,100%);display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:clamp(18px,4.6vw,48px);padding-bottom:max(clamp(18px,4.4vw,44px),env(safe-area-inset-bottom));background:linear-gradient(90deg,#14090ad8,#14090a8c 62%,#14090a00);overflow-y:auto}#skp>*{flex:none}
+#skp h2{font:400 clamp(30px,4vw,44px)/1.05 Kurale,"Alegreya Sans",serif;margin:0}#skp p{margin:0}#skp .nt{font-size:15px;color:#ffdfae}
+#skn{display:flex;align-items:center;gap:12px;min-height:76px}#skn>div{flex:1}#skn b{display:block;font-size:24px;line-height:1.15}#skn span{display:block;font-size:16px;color:#ffe2bd}#skn button{width:48px;padding:0;font-size:28px}
+#skg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}#skg button{position:relative;height:48px;min-height:48px;padding:0}#skg i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;box-shadow:0 0 0 2px #14090a99}#skg button[aria-pressed=true]{background:var(--gold)}#skg .lk i{opacity:.5}#skg em{position:relative;font:800 17px/1 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+#skx{align-self:flex-start;background:var(--red);font-size:19px;padding:0 30px;min-height:50px}#skx:hover{background:#dc4329}
+@media(max-width:560px){#skp{top:auto;max-height:62%;padding:16px;gap:8px;background:linear-gradient(0deg,#14090aee 60%,#14090a00)}#skn{min-height:60px}}
+@media(max-height:480px){#skp{padding:12px 18px;gap:6px;width:min(400px,58%)}#skp h2{font-size:24px}#skn{min-height:54px}#skp .nt{font-size:13px;line-height:1.25}#skg{gap:5px}#skg button{height:44px;min-height:44px}}
+#keys{margin-top:16px;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:16px;color:#ffe2bd}#keys b{color:#fff}
+input[type=range]{width:150px;accent-color:#f2c46c;min-height:44px}
+@media(max-height:480px){#menu h1{font-size:32px}#menu p{font-size:15px;margin:6px 0 8px;line-height:1.3}#han{font-size:40px;top:10px}.row{margin-top:6px}button{min-height:44px}#keys{margin-top:8px;font-size:14px}}
+@media(max-height:480px){body.boss #msg{top:34%}}@media(max-width:560px){#han{display:none}#top button{padding:0 11px}#cnt{left:14px;transform:none;top:66px}#hp{left:14px;margin:0;top:98px}#bo{top:118px}.row>span{flex-basis:100%;min-width:0;line-height:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Дракон летит над китайским дворцом"></canvas>
+<div id="hud" hidden><div id="hurt"></div><div id="hp" role="progressbar" aria-label="HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div><div id="bo" hidden><span></span><div><i></i></div></div><div id="cnt"></div><div id="msg" role="status"></div><div id="mk" hidden><b></b><span></span></div><div id="mf" hidden><b></b><span></span></div><div id="aim"></div>
+ <div id="top"><button id="tod">Время</button><button id="ps">Пауза</button></div><div id="hint"></div><button id="act" hidden></button>
+ <div id="touch"><div id="stick"><i></i></div><button id="tf">Огонь</button><button id="tb">Рывок</button><button id="tj" hidden>Прыжок</button></div></div>
+<section id="menu"><div id="han" lang="zh" aria-hidden="true">龍御九天</div><h1 id="mt">Дракон Поднебесной</h1><p id="mp"></p><div id="load">Просыпаюсь…</div>
+ <div id="btns" hidden><div class="row"><button id="go">Взлететь</button><button id="lvb">Все уровни</button><button id="skm">Скины</button><button id="fre">Свободный полёт</button><button id="rst" hidden></button><button id="lgb">English</button></div><div class="row" id="gfx"></div><div class="row" id="tim"></div><div class="row" id="snds"></div><div id="keys"></div></div></section>
+<section id="skp" hidden></section>
+<section id="lvp" hidden></section>
+<script>
+window.LG=(()=>{try{const l=localStorage.getItem('dragon-lang');if(l==='ru'||l==='en')return l}catch{}return/^(ru|uk|be|kk)/i.test(navigator.language||'ru')?'ru':'en'})();
+window.LL=(ru,en)=>LG==='en'?en:ru;document.documentElement.lang=LG;if(LG==='en')document.getElementById('load').textContent='Waking up…';
+{const E=(t)=>{const l=document.getElementById('load');if(l&&!l.hidden)l.textContent=LL('Не получилось запустить: ','Could not start: ')+t};
+addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')E(LL('не загрузился 3D-движок, проверь интернет и обнови страницу','the 3D engine did not load, check your connection and refresh the page'));else if(e.message)E(e.message)},true);
+addEventListener('unhandledrejection',e=>E(e.reason&&e.reason.message||LL('ошибка','error')));}
+</script>
+<script type="module">

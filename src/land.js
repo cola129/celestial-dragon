@@ -1,0 +1,20 @@
+/* ───────── посадка: гасит скорость крыльями, вытягивает лапы, встаёт сперва на задние ───────── */
+function wash(x,y,z,k,w){const n=LITE?5:11;for(let i=0;i<n;i++){const a=(i+R())/n*6.283,c=Math.cos(a),s=Math.sin(a),r=R(1.5,3.5);T1.set(x+c*r,y+.35,z+s*r);if(w)smoke.add(T1,c*R(7,13)*k,R(1.2,3.4)*k,s*R(7,13)*k,R(.5,1.0),.35,R(1.6,3.0),.26);else smoke.add(T1,c*R(6,12)*k,R(.5,1.8)*k,s*R(6,12)*k,R(.9,1.8),.6*k,R(2.4,4.6)*k,.24)}}
+function landing(dt){const p=D.p,S=D.DS,ch=CH_(),t=LT;ldT+=dt;nsUp(p);const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz),ux=dx/Math.max(d,.01),uz=dz/Math.max(d,.01),f1=Math.sin(D.yaw),f2=Math.cos(D.yaw),lg=Math.max(surf(p.x,p.z,p.y-ch*.25),t.w?WD_:-1e9),alt=p.y-ch-t.y,la=p.y-ch-lg,lo=Math.min(alt,la),fr=ss(24,3,lo),v=D.vel;
+  // путь: издалека пикирует, над местом снижается по спирали, скорость гасит равномерно и приходит с пробегом
+  const ve=t.w?11:4.4,vH=Math.min(alt>40?38:25,Math.sqrt(ve*ve+15*Math.max(0,d-2))),r0=cl((alt-16)*.55,0,42),be=1.45*ss(r0*1.5+.1,r0*.55,d)*ss(16,30,alt),sg=LS_||(LS_=Math.sign(f1*uz-f2*ux)||1),cb=Math.cos(be),sb=Math.sin(be)*sg,wx=ux*cb-uz*sb,wz=uz*cb+ux*sb,s0=cl(Math.sqrt(6.6*Math.max(d<16?lo:alt,0)+1.0),1.0,alt>70?36:22),hs=be>.2?Math.max(15,vH*.8):t.w?vH:Math.min(vH,Math.max(d>2.5?ve:ve*.55,d/Math.max(.5,alt/s0*1.5)));
+  let sink=-s0;if(d>6&&be<.2)sink=Math.max(sink,-(alt+1)*vH/Math.max(d,1)*1.2);if(d>4&&la<5)sink=Math.max(sink,(5-la)*2.4);
+  // взмах вниз толкает вверх, поэтому перед землёй тело покачивается
+  const a1=cl((wx*hs-v.x)*2.8,-15,15),a2=cl((wz*hs-v.z)*2.8,-15,15),ay=cl((sink-v.y)*mix(4.6,7,ss(9,2,lo)),-20,34)-Math.cos(D.ph)*fr*D.flap*12;v.x+=a1*dt;v.z+=a2*dt;v.y+=ay*dt;p.addScaledVector(v,dt);const sp=D.sp=Math.hypot(v.x,v.z),dc=-(a1*f1+a2*f2);
+  const er=sp>2.5&&(d>3||sp>5)?wr(Math.atan2(v.x,v.z)-D.yaw):0;D.turn=mix(D.turn,cl(er*2.2,-1,1),1-Math.exp(-dt*4.5));D.yaw+=D.turn*1.8*dt;
+  hitC(p,2.2,(n,q,c)=>{if(Math.abs(n.y)>.5||onRoof(c,p))return;p.addScaledVector(n,q);const k=v.dot(n);if(k<0)v.addScaledVector(n,-k)});
+  const pt=mix(cl(Math.atan2(v.y,Math.max(sp,8))*.62,-.62,.1),.20+cl(dc*.050,0,.42),fr);D.pitch=mix(D.pitch,pt,1-Math.exp(-dt*3.4));D.roll=mix(D.roll,cl(-Math.atan(D.turn*1.8*sp/11),-.80,.80),1-Math.exp(-dt*4));
+  D.flap=mix(D.flap,mix(alt>45?.06:.32,1.35,fr),1-Math.exp(-dt*4));D.fold=mix(D.fold,alt>45?.45:0,1-Math.exp(-dt*3));D.ph+=dt*mix(3,8.6,fr);D.g=mix(D.g,.16*ss(5,.6,lo),1-Math.exp(-dt*6));D.wo=1;Gd.re=mix(Gd.re,ss(20,5,lo),1-Math.exp(-dt*5));
+  const wv=t.w&&lg<=WD_+.01,w=Math.cos(D.ph);if(w<0&&wingP>=0&&D.flap>.35){thump(0,0,.46,.34*D.flap,1,400);if(la<13)wash(p.x,wv?0:lg,p.z,mix(1.15,.5,la/13),wv)}wingP=w;
+  if(inp.run&&ldT>.5||ldT>26){liftOff(4);return}
+  // касание: задние лапы ниже груди, потому что корпус задран
+  const sn=Math.sin(Math.max(0,D.pitch)),bx=p.x-f1*4.8*S,bz=p.z-f2*4.8*S,hg=Math.max(cl(surf(bx,bz,p.y-ch*.25),lg-2,lg+2),t.w?WD_:-1e9),hc=p.y-sn*4.8*S-ch-hg;
+  if((hc<.12||la<.30)&&(d<8||ldT>4&&d<30&&lg>.4||t.w))touchDown(Math.min(sp,14),cl(v.y,-9,-1.2),1);else if(la<.0)p.y=mix(p.y,lg+ch,1-Math.exp(-dt*12))}
+function touchDown(sp,v,soft=0){const p=D.p,o=Gd;nsUp(p);const g=surf(p.x,p.z,p.y),ch=CH_(),im=cl(-v/11);ST='ground';GY=Math.max(g,WD_);vf=sp;vy=v;CY=D.yaw;LS_=0;if(!lnd1&&!inp.tc&&mode==='play'&&!bot){lnd1=1;$('hint').textContent=LL('W: дракон идёт туда, куда показывает кружок','W: the dragon walks where the ring points');$('hint').style.opacity=1;play_t=7}
+  const w=g<-1.2,rise=p.y-GY-ch;gV.set(Math.sin(D.yaw)*sp,0,Math.cos(D.yaw)*sp);Object.assign(o,{crT:-1,air:0,pv:0,rv:0,brk:0,id:0,a:'',rs:0,v0:sp,ac:0,spP:inp.up<-.5,wet:0,td:!w&&rise>.25&&rise<4.6?1:0,hold:w?.7:1.15,ro:1.3,sqv:o.sqv+mix(1.2,3.4,im),re:o.re||.4});if(!o.td)o.pv=v*.05;
+  if(g<-.4)splash(p,mix(1.3,2.6,cl(sp/20+im*.5)));D.leg.on=false;D.wo=1;shake=Math.max(shake,mix(.10,.55,im)*(soft?.75:1));thump(72,26,.45,mix(.35,.8,im),.8,520);const bx=p.x-D.F.x*3.8*D.DS,bz=p.z-D.F.z*3.8*D.DS;if(g>-.4){dustAt(bx,g,bz,1.2,fl(8+14*im));if(!SUPE)pebs(bx,g,bz,fl(3+10*im),.6+.6*im,D.F.x*sp*.3,D.F.z*sp*.3);if(sp>17)growl(.12,.7,1.1)}SFY=GY+2.7}
