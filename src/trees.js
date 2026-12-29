@@ -40,14 +40,23 @@ function logs(dt){for(let i=LOGS.length-1;i>=0;i--){const L=LOGS[i],t=L.t,rad=Ma
 const LM=new Float32Array(16),LC_=new Float32Array(1);
 // течение реки
 function flowA(x,z){let b=1e9,o=[0,0];for(const L of RIV)for(let i=0;i<L.length-1;i++){const a=L[i],c=L[i+1],dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz),t=cl(((x-a[0])*dx+(z-a[1])*dz)/(l*l)),d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(d<b){b=d;o=[dx/l,dz/l]}}return o}
+/* толчки от веток и стволов: крен, рысканье, кивок. Гаснут сами */
+const JB={y:0,r:0,p:0},TNK=[],kick=(y,r,p)=>{JB.y=cl(JB.y+y,-2.2,2.2);JB.r=cl(JB.r+r,-4,4);JB.p=cl(JB.p+p,-2.5,2.5)};
+function jolt(dt){const g=ST==='ground',k=Math.exp(-dt*(g?7:3.6));D.yaw+=JB.y*dt;if(g){Gd.rv+=JB.r*dt*5;Gd.pv+=JB.p*dt*5}else{D.roll=cl(D.roll+JB.r*dt,-1.25,1.25);D.pitch=cl(D.pitch+JB.p*dt,-1.2,1.2)}JB.y*=k;JB.r*=k;JB.p*=k;
+ // крыло чиркнуло по земле: подбрасывает эту сторону
+ if(!g&&ST==='air')for(const[q,s]of[[D.tip0,1],[D.tip1,-1]])if(q){const e=Math.max(0,H(q.x,q.z))+.5-q.y;if(e>0){kick(s*e*.25*dt*20,s*Math.min(e,2)*dt*16,0);D.p.y+=Math.min(e,1.5)*dt*3;if(R()<dt*14)dustAt(q.x,q.y+e,q.z,.5,1)}}}
+// стволы рядом: шея и хвост огибают их
+function offTrunk(p,r){for(const t of TNK){if(p.y<t.y-1||p.y>t.y+t.h*.62)continue;const x=p.x-t.x,z=p.z-t.z,d=Math.hypot(x,z),m=t.rad+r;if(d<m){const e=(m-d)/Math.max(d,.05);p.x+=x*e;p.z+=z*e;return t}}return null}
 /* дракон и лес */
 let rusT=0;function forest(dt){frN++;bends(dt);logs(dt);leafStep(dt);rusT-=dt;const p=D.p;
  // листопад вокруг камеры
  if((ambL-=dt)<0){ambL=LITE?.5:.16;const cp=cam.position,a=R(6.283),r=R(6,46),x=cp.x+Math.cos(a)*r,z=cp.z+Math.sin(a)*r;if(cp.y-H(x,z)<60){let b=null;tnear(x,z,9,t=>{if(!b&&t.tp>2&&(t.tp!==3&&t.tp!==4||R()<.3))b=t});if(b){T1.set(b.x+R(-1,1)*b.h*.3,b.y+b.h*R(.5,.95),b.z+R(-1,1)*b.h*.3);leafAt(T1,wind.x,0,wind.z,b.tp,b.ch)}}}
- if(mode!=='play')return;const v=D.vel,gd=ST==='ground',sp=gd?Math.abs(vf):v.length(),low=p.y-Math.max(0,H(p.x,p.z));if(low>46)return;const pts=[[p,1.55,1],[D.mouth,.7,.35],[D.tip0,.35,.12],[D.tip1,.35,.12]],wash=gd?0:cl(D.flap)*ss(34,7,low);let rus=0;
- tnear(p.x,p.z,19,t=>{if(!t.on)return;const Rc=t.h*CRW[t.tp],y0=t.y+t.h*(BAMB(t)?.15:.36),y1=t.y+t.h*1.05;for(const[q,r,ms]of pts){if(!q)continue;const dx=q.x-t.x,dz=q.z-t.z,d=Math.hypot(dx,dz)||.01,y=q.y;
-   if(y>y0-r&&y<y1+r&&d<Rc+r){const k=1-d/(Rc+r),f=k*(ms>.5?1:.5);rus=Math.max(rus,f*sp);const g=f*dt*(BAMB(t)?2.3:1.25);sway(t,v.x*g+dx/d*sp*g*.35,v.z*g+dz/d*sp*g*.35);if(R()<dt*sp*f*1.5)burstL(t,q,1,v,.7)}
-   if(y<t.y+t.h*.66+r&&y>t.y-1.5&&d<t.rad+r){const nx=dx/d,nz=dz/d,vn=-(v.x*nx+v.z*nz);if(vn>0){const need=(BAMB(t)?6:mix(8,19,cl((t.rad-.24)/.34)))/Math.sqrt(Math.max(ms,.2));if(vn>need){fell(t,v.x/sp+nx*-.15,v.z/sp+nz*-.15,vn);const k=1-cl(t.rad*.42,.05,.28)*ms;if(gd)slow(k);else D.sp*=k;shake=Math.max(shake,cl(t.rad*.9*ms,.05,.5));burstL(t,q,10,v,.6);return}
-      sway(t,-nx*vn*(.16+.3*ms),-nz*vn*(.16+.3*ms));if(ms>.3&&!BAMB(t)){const e=t.rad+r-d;p.x+=nx*e;p.z+=nz*e;if(gd)slow(Math.exp(-dt*4));else{hB.x+=nx*vn*.7;hB.z+=nz*vn*.7;D.sp*=.93}if(vn>4&&bumpT<=0){bumpT=.4;thump(110,38,.2,cl(vn*.03,.1,.5),.8,900);burstL(t,T2.set(t.x,t.y+t.h*.7,t.z),LITE?3:12,v,.2)}}}}}
+ if(mode!=='play')return;const v=D.vel,gd=ST==='ground',sp=gd?Math.abs(vf):v.length(),low=p.y-Math.max(0,H(p.x,p.z));if(low>46)return;const BP=D.bone.uBP.value,sd=t=>D.X.x*t.x+D.X.z*t.z,pts=[[p,1.55,1,0],[BP[16],1.35,.8,-4],[BP[6],.8,.5,4],[D.mouth,.65,.3,8],[D.tip0,.35,.10,0,1],[D.tip1,.35,.10,0,-1]];TNK.length=0;let den=0;const wash=gd?0:cl(D.flap)*ss(34,7,low);let rus=0;
+ tnear(p.x,p.z,19,t=>{if(!t.on)return;if(TNK.length<24&&!BAMB(t))TNK.push(t);const Rc=t.h*CRW[t.tp],y0=t.y+t.h*(BAMB(t)?.15:.36),y1=t.y+t.h*1.05;for(const[q,r,ms,lev,wg]of pts){if(!q)continue;const dx=q.x-t.x,dz=q.z-t.z,d=Math.hypot(dx,dz)||.01,y=q.y;
+   if(y>y0-r&&y<y1+r&&d<Rc+r){const k=1-d/(Rc+r),f=k*(ms>.5?1:.5);rus=Math.max(rus,f*sp);if(!gd){if(wg){const j=k*sp*dt;kick(wg*j*.10,-wg*j*.16,0)}else den=Math.max(den,k*(ms>.9?1:.5))}const g=f*dt*(BAMB(t)?2.3:1.25);sway(t,v.x*g+dx/d*sp*g*.35,v.z*g+dz/d*sp*g*.35);if(R()<dt*sp*f*1.5)burstL(t,q,1,v,.7)}
+   if(y<t.y+t.h*.66+r&&y>t.y-1.5&&d<t.rad+r){const nx=dx/d,nz=dz/d,vn=-(v.x*nx+v.z*nz);if(vn>0){const need=(BAMB(t)?6:mix(8,19,cl((t.rad-.24)/.34)))/Math.sqrt(Math.max(ms,.2));if(vn>need){fell(t,v.x/sp+nx*-.15,v.z/sp+nz*-.15,vn);const k=1-cl(t.rad*.85,.10,.45)*ms,sn=nx*D.X.x+nz*D.X.z;if(gd)slow(k);else D.sp*=k;{const q_=t.rad*vn*ms;kick(sn*cl(q_*.10,0,1.1)+cl(lev*sn*q_*.02,-.8,.8),-sn*cl(q_*.4,0,3),-cl(q_*.07,0,.8))}shake=Math.max(shake,cl(t.rad*.9*ms,.05,.5));burstL(t,q,10,v,.6);return}
+      sway(t,-nx*vn*(.16+.3*ms),-nz*vn*(.16+.3*ms));if(ms>.3&&!BAMB(t)){const e=t.rad+r-d,w=ms>.9?1:.55,sn=nx*D.X.x+nz*D.X.z;p.x+=nx*e*w;p.z+=nz*e*w;kick(cl(lev*sn*(vn+1)*.03,-.35,.35),gd?0:-sn*Math.min(1,vn*.05),0);if(gd)slow(Math.exp(-dt*4));else{hB.x+=nx*vn*.7;hB.z+=nz*vn*.7;D.sp*=.93}if(vn>4&&bumpT<=0){bumpT=.4;thump(110,38,.2,cl(vn*.03,.1,.5),.8,900);burstL(t,T2.set(t.x,t.y+t.h*.7,t.z),LITE?3:12,v,.2)}}}}}
   if(wash>.08){const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz)||1,w=Math.max(0,Math.cos(D.ph))*wash*(1-d/19);if(w>.02){sway(t,dx/d*w*dt*26,dz/d*w*dt*26);if(R()<w*dt*2.5)burstL(t,T2.set(t.x,t.y+t.h*.8,t.z),1,V())}}});
+ // ветки тормозят и трясут, крылья прижимаются
+ if(den>0){D.sp=Math.max(Math.min(D.sp,13),D.sp*Math.exp(-dt*den*(inp.boost?.35:.75)));const a=den*cl(sp/30)*dt*9;kick(R(-a,a)*.9,R(-a,a)*4.2,R(-a,a)*1.5);D.fold=mix(D.fold,Math.max(D.fold,.42*den),1-Math.exp(-dt*7));shake=Math.max(shake,.13*den*cl(sp/40))}
  if(rus>2&&rusT<=0){rusT=R(.09,.16);thump(0,0,.22,cl(rus*.012,.03,.22),1,R(2600,4600))}}
