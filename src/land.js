@@ -3,7 +3,7 @@ function wash(x,y,z,k,w){const n=LITE?5:11;for(let i=0;i<n;i++){const a=(i+R())/
 // заход: планирует по дуге носом по ходу, выравнивается у земли, тормозит крыльями и бежит
 // ровное чистое место прямо по курсу: садится сюда, а не кружит
 // бок скалы: выталкивает в сторону, а не на вершину
-function wallOut(lg){const p=D.p,dp=lg-(p.y-CH_());if(dp<3||SUPE)return false;const nx=H(p.x-6,p.z)-H(p.x+6,p.z),nz=H(p.x,p.z-6)-H(p.x,p.z+6),l=Math.hypot(nx,nz)||1,m=Math.min(1.2,dp*.15);p.x+=nx/l*m;p.z+=nz/l*m;const k=(D.vel.x*nx+D.vel.z*nz)/l;if(k<0){D.vel.x-=nx/l*k;D.vel.z-=nz/l*k}return true}
+function wallOut(lg){const p=D.p,dp=lg-(p.y-CH_());if(dp<3||SUPE)return false;const nx=H(p.x-6,p.z)-H(p.x+6,p.z),nz=H(p.x,p.z-6)-H(p.x,p.z+6),l=Math.hypot(nx,nz)||1,m=Math.min(2.2,.4+dp*.2);p.x+=nx/l*m;p.z+=nz/l*m;const k=(D.vel.x*nx+D.vel.z*nz)/l;if(k<0){D.vel.x-=nx/l*k;D.vel.z-=nz/l*k}return true}
 function clearAt(x,z,py){const ch=CH_(),g=surf(x,z,py-ch*.25),sup=SUPE,h=H(x,z);if(g<.7||!sup&&NOV(x,z)&&g<h+.1&&Math.abs(x)<120&&z>-170&&z<222)return-1;SFY=g+2.7;SFN(x,z,hN,sup?.6:2.6);if(hN.y<(sup?.72:.86))return-1;let bad=0;T2.set(x,g+ch,z);hitC(T2,2.6,(n,e,c)=>{if(n.y<.5&&!onRoof(c,T2)&&c.y+c.h>g+2.8)bad=1});if(!bad)solids(x,z,3.4,(t,k)=>{if(!k&&t.y>g-9||k&&t.r>1.2)bad=1});return bad?-1:g}
 function ahead(t,lo){const p=D.p,f1=Math.sin(D.yaw),f2=Math.cos(D.yaw),q=(x,k)=>clearAt(p.x+f1*k,p.z+f2*k,p.y);for(const m of[8,15,24]){const k=lo*1.05+m,a=q(0,k);if(a<0||p.y-CH_()-a>lo+7)continue;const b=q(0,k-7),c=q(0,k+9);if(b<0||c<0||Math.abs(a-b)>1.2||Math.abs(a-c)>1.2)continue;t.x=p.x+f1*k;t.z=p.z+f2*k;t.y=a;LS_=0;return}}
 function glideIn(dt,t,d,ux,uz,alt,la,lo,lg){const p=D.p,v=D.vel,S=D.DS,ch=CH_(),f1=Math.sin(D.yaw),f2=Math.cos(D.yaw);
@@ -16,7 +16,7 @@ function glideIn(dt,t,d,ux,uz,alt,la,lo,lg){const p=D.p,v=D.vel,S=D.DS,ch=CH_(),
   D.turn=mix(D.turn,cl(e*1.7,-1,1),1-Math.exp(-dt*3.2));const rate=cl(19/Math.max(spd,6),.8,1.7);D.yaw+=D.turn*rate*dt;
   const dv=cl((want-spd)*2,-10.5,5),g1=Math.sin(D.yaw),g2=Math.cos(D.yaw),k=1-Math.exp(-dt*5),ns=Math.max(3,spd+dv*dt);v.x=mix(v.x,g1*ns,k);v.z=mix(v.z,g2*ns,k);{const h=ns/Math.max(Math.hypot(v.x,v.z),.1);v.x*=h;v.z*=h}
   let sk=fin_?alt*Math.max(spd,5)/Math.max(d-1.5,3)*1.05:Math.min(spd*mix(.72,1.45,ss(40,90,alt)),alt*.7);sk=cl(sk,.6,Math.min(spd*mix(.9,1.5,ss(40,90,alt))+1,Math.sqrt(10*Math.max(lo,0)+1.3)));let vy_=-sk;if(d>11&&la<5)vy_=Math.max(vy_,(5-la)*2.2);
-  if(up)vy_=Math.max(vy_,2);const ay=cl((vy_-v.y)*mix(3.4,6.5,fl_),-17,26)-Math.cos(D.ph)*fl_*D.flap*7;v.y+=ay*dt;p.addScaledVector(v,dt);D.sp=Math.hypot(v.x,v.z);
+  if(up)vy_=Math.max(vy_,2);const ay=cl((vy_-v.y)*mix(3.4,6.5,fl_),-17,26)-Math.cos(D.ph)*fl_*D.flap*7;v.y+=ay*dt;{const ox=p.x,oz=p.z;p.addScaledVector(v,dt);if(noCliff(p,ox,oz,p.y-ch)){v.x=(p.x-ox)/dt;v.z=(p.z-oz)/dt;t.hits=(t.hits||0)+1}}D.sp=Math.hypot(v.x,v.z);
   hitC(p,2.2,(n,q,c)=>{if(Math.abs(n.y)>.5||onRoof(c,p))return;p.addScaledVector(n,q);const w=v.dot(n);if(w<0)v.addScaledVector(n,-w);t.hits=(t.hits||0)+1;if(t.hits>25)t.old=1});
   D.pitch=mix(D.pitch,mix(cl(Math.atan2(v.y,Math.max(D.sp,9))*.85,mix(-.55,-.85,ss(45,100,alt)),.1),.17+cl(-dv*.034,0,.30),fl_),1-Math.exp(-dt*3));D.roll=mix(D.roll,cl(-Math.atan(D.turn*rate*spd/12),-.85,.85),1-Math.exp(-dt*3.6));
   D.flap=mix(D.flap,mix(.14,1.25,fl_),1-Math.exp(-dt*3.5));D.fold=mix(D.fold,alt>70?.5:alt>30&&fl_<.1?.18:0,1-Math.exp(-dt*3));D.ph+=dt*mix(2.4,8,fl_);D.g=mix(D.g,.16*ss(5,.6,lo),1-Math.exp(-dt*6));D.wo=1;Gd.re=mix(Gd.re,ss(12,3,lo),1-Math.exp(-dt*4));
@@ -25,13 +25,15 @@ function glideIn(dt,t,d,ux,uz,alt,la,lo,lg){const p=D.p,v=D.vel,S=D.DS,ch=CH_(),
   if(d>70&&ldT>3&&Math.abs(e0)>1.6&&alt<6)t.old=1;
   const bx=p.x-g1*4.8*S,bz=p.z-g2*4.8*S,hg=cl(surf(bx,bz,p.y-ch*.25),lg-2,lg+2),hc=p.y-Math.sin(Math.max(0,D.pitch))*4.8*S-ch-hg;
   if((hc<.12||la<.30)&&d<(ldT>7?24:16)&&lg>.4)touchDown(Math.min(D.sp,14),cl(v.y,-9,-1.2),1);else if(la<0&&!wallOut(lg))p.y=mix(p.y,lg+ch,1-Math.exp(-dt*12))}
-function landing(dt){const p=D.p,S=D.DS,ch=CH_(),t=LT;ldT+=dt;nsUp(p);const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz),ux=dx/Math.max(d,.01),uz=dz/Math.max(d,.01),f1=Math.sin(D.yaw),f2=Math.cos(D.yaw),lg=Math.max(surf(p.x,p.z,p.y-ch*.25),t.w?WD_:-1e9),alt=p.y-ch-t.y,la=p.y-ch-lg,lo=Math.min(alt,la),fr=ss(24,3,lo),v=D.vel;
+function landing(dt){
+  // упёрся в скалу: цель за ней, ищет место с этой стороны
+  if(LT&&(LT.hits||0)>35&&(LT.re||0)<4){const r=(LT.re||0)+1,n=findSpot(D.p);nsUp(D.p);if(n){n.re=r;LT=n;LS_=0;ldT=Math.min(ldT,4)}else{LT.hits=0;LT.re=r}}const p=D.p,S=D.DS,ch=CH_(),t=LT;ldT+=dt;nsUp(p);const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz),ux=dx/Math.max(d,.01),uz=dz/Math.max(d,.01),f1=Math.sin(D.yaw),f2=Math.cos(D.yaw),lg=Math.max(surf(p.x,p.z,p.y-ch*.25),t.w?WD_:-1e9),alt=p.y-ch-t.y,la=p.y-ch-lg,lo=Math.min(alt,la),fr=ss(24,3,lo),v=D.vel;
   if(!t.w&&ldT<17&&!t.old){glideIn(dt,t,d,ux,uz,alt,la,lo,lg);return}
   // путь: издалека пикирует, над местом снижается по спирали, скорость гасит равномерно и приходит с пробегом
   const ve=t.w?11:4.4,vH=Math.min(alt>40?38:25,Math.sqrt(ve*ve+15*Math.max(0,d-2))),r0=cl((alt-16)*.55,0,42),be=1.45*ss(r0*1.5+.1,r0*.55,d)*ss(16,30,alt),sg=LS_||(LS_=Math.sign(f1*uz-f2*ux)||1),cb=Math.cos(be),sb=Math.sin(be)*sg,wx=ux*cb-uz*sb,wz=uz*cb+ux*sb,s0=cl(Math.sqrt(6.6*Math.max(d<16?lo:alt,0)+1.0),1.0,alt>70?36:22),hs=be>.2?Math.max(15,vH*.8):t.w?vH:Math.min(vH,Math.max(d>2.5?ve:ve*.55,d/Math.max(.5,alt/s0*1.5)));
   let sink=-s0;if(d>6&&be<.2)sink=Math.max(sink,-(alt+1)*vH/Math.max(d,1)*1.2);if(d>4&&la<5)sink=Math.max(sink,(5-la)*2.4);
   // взмах вниз толкает вверх, поэтому перед землёй тело покачивается
-  const a1=cl((wx*hs-v.x)*2.8,-15,15),a2=cl((wz*hs-v.z)*2.8,-15,15),ay=cl((sink-v.y)*mix(4.6,7,ss(9,2,lo)),-20,34)-Math.cos(D.ph)*fr*D.flap*12;v.x+=a1*dt;v.z+=a2*dt;v.y+=ay*dt;p.addScaledVector(v,dt);const sp=D.sp=Math.hypot(v.x,v.z),dc=-(a1*f1+a2*f2);
+  const a1=cl((wx*hs-v.x)*2.8,-15,15),a2=cl((wz*hs-v.z)*2.8,-15,15),ay=cl((sink-v.y)*mix(4.6,7,ss(9,2,lo)),-20,34)-Math.cos(D.ph)*fr*D.flap*12;v.x+=a1*dt;v.z+=a2*dt;v.y+=ay*dt;{const ox=p.x,oz=p.z;p.addScaledVector(v,dt);if(noCliff(p,ox,oz,p.y-ch)){v.x=(p.x-ox)/dt;v.z=(p.z-oz)/dt;t.hits=(t.hits||0)+1}}const sp=D.sp=Math.hypot(v.x,v.z),dc=-(a1*f1+a2*f2);
   const er=sp>2.5&&(d>3||sp>5)?wr(Math.atan2(v.x,v.z)-D.yaw):0;D.turn=mix(D.turn,cl(er*2.2,-1,1),1-Math.exp(-dt*4.5));D.yaw+=D.turn*1.8*dt;
   hitC(p,2.2,(n,q,c)=>{if(Math.abs(n.y)>.5||onRoof(c,p))return;p.addScaledVector(n,q);const k=v.dot(n);if(k<0)v.addScaledVector(n,-k)});
   const pt=mix(mix(.16,cl(Math.atan2(v.y,Math.max(sp,8))*.62,-.5,.1),ss(6,14,sp)),.20+cl(dc*.050,0,.42),fr);D.pitch=mix(D.pitch,pt,1-Math.exp(-dt*3.4));D.roll=mix(D.roll,cl(-Math.atan(D.turn*1.8*sp/11),-.80,.80),1-Math.exp(-dt*4));

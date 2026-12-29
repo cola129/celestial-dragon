@@ -45,6 +45,8 @@ const JB={y:0,r:0,p:0},TNK=[],kick=(y,r,p)=>{JB.y=cl(JB.y+y,-2.2,2.2);JB.r=cl(JB
 function jolt(dt){const g=ST==='ground',k=Math.exp(-dt*(g?7:3.6));D.yaw+=JB.y*dt;if(g){Gd.rv+=JB.r*dt*5;Gd.pv+=JB.p*dt*5}else{D.roll=cl(D.roll+JB.r*dt,-1.25,1.25);D.pitch=cl(D.pitch+JB.p*dt,-1.2,1.2)}JB.y*=k;JB.r*=k;JB.p*=k;
  // крыло чиркнуло по земле: подбрасывает эту сторону
  if(!g&&ST==='air')for(const[q,s]of[[D.tip0,1],[D.tip1,-1]])if(q){const e=Math.max(0,H(q.x,q.z))+.5-q.y;if(e>0){kick(s*e*.25*dt*20,s*Math.min(e,2)*dt*16,0);D.p.y+=Math.min(e,1.5)*dt*3;if(R()<dt*14)dustAt(q.x,q.y+e,q.z,.5,1)}}}
+// в гору не войти: шаг сквозь отвесную стену превращается в скольжение вдоль неё
+function noCliff(p,ox,oz,ft){if(H(p.x,p.z)<=ft+3.5)return false;if(H(ox,oz)>ft+3.5)return false;const nx=H(p.x-4,p.z)-H(p.x+4,p.z),nz=H(p.x,p.z-4)-H(p.x,p.z+4),l=Math.hypot(nx,nz)||1,q=((p.x-ox)*nx+(p.z-oz)*nz)/l;if(q<0){p.x-=nx/l*q;p.z-=nz/l*q}if(H(p.x,p.z)>ft+3.5){p.x=ox;p.z=oz}return true}
 // стволы рядом: шея и хвост огибают их
 function offTrunk(p,r){for(const t of TNK){if(p.y<t.y-1||p.y>t.y+t.h*.62)continue;const x=p.x-t.x,z=p.z-t.z,d=Math.hypot(x,z),m=t.rad+r;if(d<m){const e=(m-d)/Math.max(d,.05);p.x+=x*e;p.z+=z*e;return t}}return null}
 /* дракон и лес */
