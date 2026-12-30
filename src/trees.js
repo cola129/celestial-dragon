@@ -48,7 +48,11 @@ function jolt(dt){const g=ST==='ground',k=Math.exp(-dt*(g?7:3.6));D.yaw+=JB.y*dt
 // в гору не войти: шаг сквозь отвесную стену превращается в скольжение вдоль неё
 function noCliff(p,ox,oz,ft){if(H(p.x,p.z)<=ft+3.5)return false;if(H(ox,oz)>ft+3.5)return false;const nx=H(p.x-4,p.z)-H(p.x+4,p.z),nz=H(p.x,p.z-4)-H(p.x,p.z+4),l=Math.hypot(nx,nz)||1,q=((p.x-ox)*nx+(p.z-oz)*nz)/l;if(q<0){p.x-=nx/l*q;p.z-=nz/l*q}if(H(p.x,p.z)>ft+3.5){p.x=ox;p.z=oz}return true}
 // стволы рядом: шея и хвост огибают их
-function offTrunk(p,r){for(const t of TNK){if(p.y<t.y-1||p.y>t.y+t.h*.62)continue;const x=p.x-t.x,z=p.z-t.z,d=Math.hypot(x,z),m=t.rad+r;if(d<m){const e=(m-d)/Math.max(d,.05);p.x+=x*e;p.z+=z*e;return t}}return null}
+// шея и хвост обходят стены, террасы и столбы
+let NCL=[],ncX=1e9,ncZ=1e9;function nclUp(p){if(Math.hypot(p.x-ncX,p.z-ncZ)<8)return;ncX=p.x;ncZ=p.z;NCL=COL.filter(c=>Math.hypot(c.x-p.x,c.z-p.z)<c.R+34)}
+const oW_=V();function offWall(p,r){let m=false;nclUp(D.p);if(!NCL.length)return m;hitC(p,r,(n,e,c)=>{if(onRoof(c,p))return;oW_.copy(n).multiplyScalar(Math.min(e,1.2));p.add(oW_);m=true},NCL);return m}
+function offTrunk(p,r){const w=offWall(p,r);return offTr_(p,r)||w}
+function offTr_(p,r){for(const t of TNK){if(p.y<t.y-1||p.y>t.y+t.h*.62)continue;const x=p.x-t.x,z=p.z-t.z,d=Math.hypot(x,z),m=t.rad+r;if(d<m){const e=(m-d)/Math.max(d,.05);p.x+=x*e;p.z+=z*e;return t}}return null}
 /* дракон и лес */
 let rusT=0;function forest(dt){frN++;bends(dt);logs(dt);leafStep(dt);rusT-=dt;const p=D.p;
  // листопад вокруг камеры

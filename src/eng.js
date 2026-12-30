@@ -509,9 +509,9 @@ function pose(D,dt,t){const bone=D.bone,DS=D.DS,{mp,bp,bn,mg,bg}=D,G_=D.g||0;bon
   if(D.leg)DLEG.forEach((l,i)=>onBody(bone,DS,l.x,l.y,l.z,D.leg.f[i].hip));
   // крылья: в полёте раскрыты, на земле сложены вдоль боков
   const WG=D.wg===undefined?1:D.wg,A=D.flap*(1-(D.gf??G_)),f=D.fold,ph=D.ph,e1=.16+.62*A*Math.sin(ph)-.12*f,e2=e1*.75+.42*A*Math.sin(ph-.75)-.10,e3=e2*.7+.55*A*Math.sin(ph-1.35)-.05,upst=Math.max(0,Math.cos(ph))*A*.35+f;D.fv=Math.cos(ph)*A;
-  const gw=Math.max(sm(cl((D.gk??G_)*(1-(D.wo||0)))),D.wf||0),ga=(a,b)=>mix(a,b,gw);
+  const gw0=Math.max(sm(cl((D.gk??G_)*(1-(D.wo||0)))),D.wf||0);let gw=gw0;const ga=(a,b)=>mix(a,b,gw);
   let vi=0,ti=0;const o=BP[CH],WS_=DS*WG,pt=(x,y,z)=>V().copy(o).addScaledVector(D.X,x*DS).addScaledVector(D.Y,y*DS).addScaledVector(D.F,z*DS);
-  for(let w=0;w<2;w++){const s=w?-1:1,wd=D.wd?D.wd[w]:0,dir=(e,sw)=>V().addScaledVector(D.X,s*Math.cos(sw)*Math.cos(e)).addScaledVector(D.Y,Math.cos(sw)*Math.sin(e)).addScaledVector(D.F,Math.sin(sw)),dg=(x,y,z)=>V().addScaledVector(D.X,s*x).addScaledVector(D.Y,y).addScaledVector(D.F,z).normalize(),bd=(a,b)=>a.lerp(b,gw).normalize(),turn=D.roll*s*.12*(1-G_)+wd;
+  for(let w=0;w<2;w++){gw=Math.max(gw0,D.wt?sm(D.wt[w]):0);const s=w?-1:1,wd=D.wd?D.wd[w]:0,dir=(e,sw)=>V().addScaledVector(D.X,s*Math.cos(sw)*Math.cos(e)).addScaledVector(D.Y,Math.cos(sw)*Math.sin(e)).addScaledVector(D.F,Math.sin(sw)),dg=(x,y,z)=>V().addScaledVector(D.X,s*x).addScaledVector(D.Y,y).addScaledVector(D.F,z).normalize(),bd=(a,b)=>a.lerp(b,gw).normalize(),turn=D.roll*s*.12*(1-G_)+wd;
     const sh=pt(s*mix(.95,1.12,gw),mix(.95,.98,gw),.5),hip=w0h(D,s,gw,DS,bone),el=sh.clone().addScaledVector(bd(dir(e1+turn,-.28-.45*upst),dg(.30,.55,-.78)),ga(4.3,3.7)*WS_),wr=el.clone().addScaledVector(bd(dir(e2+turn,.42+.35*upst-.5*f),dg(.10,-.13,.98)),ga(5.4,4.3)*WS_);
     const tips=[[.10,9.6],[-.42,10.2],[-.90,9.2],[-1.32,7.6]].map(([sw,l],i)=>({d:bd(dir(e3+turn-.05*i,sw-upst*(.45-.08*i)-f*.35),dg(-.075-.012*i,-.045-.050*i,-.99)),l:l*WS_*ga(1,[.94,.86,.88,.92][i])})),nrm=bd(dir(e3+Math.PI/2,0),dg(.96,.28,0));
     const droop=ga(-(.10*A*Math.cos(ph-1.2)+.05),-.035),spoke=(q,v,O)=>O.copy(wr).addScaledVector(q.d,q.l*v).addScaledVector(nrm,droop*q.l*v*v);
