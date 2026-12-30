@@ -4,6 +4,8 @@ function wash(x,y,z,k,w){const n=LITE?5:11;for(let i=0;i<n;i++){const a=(i+R())/
 // ровное чистое место прямо по курсу: садится сюда, а не кружит
 // бок скалы: выталкивает в сторону, а не на вершину
 function wallOut(lg){const p=D.p,dp=lg-(p.y-CH_());if(dp<3||SUPE)return false;const nx=H(p.x-6,p.z)-H(p.x+6,p.z),nz=H(p.x,p.z-6)-H(p.x,p.z+6),l=Math.hypot(nx,nz)||1,m=Math.min(2.2,.4+dp*.2);p.x+=nx/l*m;p.z+=nz/l*m;const k=(D.vel.x*nx+D.vel.z*nz)/l;if(k<0){D.vel.x-=nx/l*k;D.vel.z-=nz/l*k}return true}
+// под лапами не гребень и не край обрыва
+function noEdge(g){if(SUPE)return true;const p=D.p,a=Math.sin(D.yaw),b=Math.cos(D.yaw);for(const[u,v]of[[6,0],[12,0],[4,5],[4,-5],[-5,0]])if(Math.abs(H(p.x+a*u+b*v,p.z+b*u-a*v)-g)>(u>9?5.5:3.6))return false;return true}
 function clearAt(x,z,py){const ch=CH_(),g=surf(x,z,py-ch*.25),sup=SUPE,h=H(x,z);if(g<.7||!sup&&NOV(x,z)&&g<h+.1&&Math.abs(x)<120&&z>-170&&z<222)return-1;SFY=g+2.7;SFN(x,z,hN,sup?.6:2.6);if(hN.y<(sup?.72:.86))return-1;let bad=0;T2.set(x,g+ch,z);hitC(T2,2.6,(n,e,c)=>{if(n.y<.5&&!onRoof(c,T2)&&c.y+c.h>g+1.2)bad=1});if(!bad)solids(x,z,3.4,(t,k)=>{if(!k&&t.y>g-9||k&&t.r>1.2)bad=1});return bad?-1:g}
 function ahead(t,lo){const p=D.p,f1=Math.sin(D.yaw),f2=Math.cos(D.yaw),q=(x,k)=>clearAt(p.x+f1*k,p.z+f2*k,p.y);for(const m of[8,15,24]){const k=lo*1.05+m,a=q(0,k);if(a<0||p.y-CH_()-a>lo+7)continue;const b=q(0,k-7),c=q(0,k+9);if(b<0||c<0||Math.abs(a-b)>1.2||Math.abs(a-c)>1.2)continue;t.x=p.x+f1*k;t.z=p.z+f2*k;t.y=a;LS_=0;return}}
 function glideIn(dt,t,d,ux,uz,alt,la,lo,lg){const p=D.p,v=D.vel,S=D.DS,ch=CH_(),f1=Math.sin(D.yaw),f2=Math.cos(D.yaw);
@@ -21,11 +23,14 @@ function glideIn(dt,t,d,ux,uz,alt,la,lo,lg){const p=D.p,v=D.vel,S=D.DS,ch=CH_(),
   D.pitch=mix(D.pitch,mix(cl(Math.atan2(v.y,Math.max(D.sp,9))*.85,mix(-.55,-.85,ss(45,100,alt)),.1),.17+cl(-dv*.034,0,.30),fl_),1-Math.exp(-dt*3));D.roll=mix(D.roll,cl(-Math.atan(D.turn*rate*spd/12),-.85,.85),1-Math.exp(-dt*3.6));
   D.flap=mix(D.flap,mix(.14,1.25,fl_),1-Math.exp(-dt*3.5));D.fold=mix(D.fold,alt>70?.5:alt>30&&fl_<.1?.18:0,1-Math.exp(-dt*3));D.ph+=dt*mix(2.4,8,fl_);D.g=mix(D.g,.16*ss(5,.6,lo),1-Math.exp(-dt*6));D.wo=1;Gd.re=mix(Gd.re,ss(12,3,lo),1-Math.exp(-dt*4));
   const w=Math.cos(D.ph);if(w<0&&wingP>=0&&D.flap>.35){thump(0,0,.46,.34*D.flap,1,400);if(la<13)wash(p.x,lg,p.z,mix(1.15,.5,la/13),0)}wingP=w;
-  if(inp.run&&ldT>.5){liftOff(4);return}
+  if(inp.run&&lbR&&ldT>.5){liftOff(4);return}
   if(d>70&&ldT>3&&Math.abs(e0)>1.6&&alt<6)t.old=1;
   const bx=p.x-g1*4.8*S,bz=p.z-g2*4.8*S,hg=cl(surf(bx,bz,p.y-ch*.25),lg-2,lg+2),hc=p.y-Math.sin(Math.max(0,D.pitch))*4.8*S-ch-hg;
-  if((hc<.12||la<.30)&&d<(ldT>7?24:16)&&lg>.4)touchDown(Math.min(D.sp,14),cl(v.y,-9,-1.2),1);else if(la<0&&!wallOut(lg))p.y=mix(p.y,lg+ch,1-Math.exp(-dt*12))}
+  if((hc<.12||la<.30)&&d<(ldT>7?24:16)&&lg>.4&&(d<5||noEdge(lg)))touchDown(Math.min(D.sp,14),cl(v.y,-9,-1.2),1);else if(la<0&&!wallOut(lg))p.y=mix(p.y,lg+ch,1-Math.exp(-dt*12))}
 function landing(dt){
+  // место не приближается (мешает холм или скала): бросает его и берёт другое, поближе
+  if(!inp.run)lbR=1;lbA+=dt;if(!LT.w){const q=Math.hypot(LT.x-D.p.x,LT.z-D.p.z)+Math.max(0,D.p.y-CH_()-LT.y)*.8;if(q<lbB-3){lbB=q;lbT=0}else if((lbT+=dt)>(lbA<8?2.6:1.8)&&lbA<34){LBN.push(LT);const n=findSpot(D.p);nsUp(D.p);lbB=1e9;lbT=0;if(n){n.re=LT.re||0;LT=n;LS_=0;ldT=Math.min(ldT,4)}else LBN=[]}}
+  if(lbA>40){liftOff(4);return}
   // упёрся в скалу: цель за ней, ищет место с этой стороны
   if(LT&&(LT.hits||0)>35&&(LT.re||0)<4){const r=(LT.re||0)+1,n=findSpot(D.p);nsUp(D.p);if(n){n.re=r;LT=n;LS_=0;ldT=Math.min(ldT,4)}else{LT.hits=0;LT.re=r}}const p=D.p,S=D.DS,ch=CH_(),t=LT;ldT+=dt;nsUp(p);const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz),ux=dx/Math.max(d,.01),uz=dz/Math.max(d,.01),f1=Math.sin(D.yaw),f2=Math.cos(D.yaw),lg=Math.max(surf(p.x,p.z,p.y-ch*.25),t.w?WD_:-1e9),alt=p.y-ch-t.y,la=p.y-ch-lg,lo=Math.min(alt,la),fr=ss(24,3,lo),v=D.vel;
   if(!t.w&&ldT<17&&!t.old){glideIn(dt,t,d,ux,uz,alt,la,lo,lg);return}
@@ -39,10 +44,10 @@ function landing(dt){
   const pt=mix(mix(.16,cl(Math.atan2(v.y,Math.max(sp,8))*.62,-.5,.1),ss(6,14,sp)),.20+cl(dc*.050,0,.42),fr);D.pitch=mix(D.pitch,pt,1-Math.exp(-dt*3.4));D.roll=mix(D.roll,cl(-Math.atan(D.turn*1.8*sp/11),-.80,.80),1-Math.exp(-dt*4));
   D.flap=mix(D.flap,mix(alt>45?.06:.32,1.35,fr),1-Math.exp(-dt*4));D.fold=mix(D.fold,alt>45?.45:0,1-Math.exp(-dt*3));D.ph+=dt*mix(3,8.6,fr);D.g=mix(D.g,.16*ss(5,.6,lo),1-Math.exp(-dt*6));D.wo=1;Gd.re=mix(Gd.re,ss(20,5,lo),1-Math.exp(-dt*5));
   const wv=t.w&&lg<=WD_+.01,w=Math.cos(D.ph);if(w<0&&wingP>=0&&D.flap>.35){thump(0,0,.46,.34*D.flap,1,400);if(la<13)wash(p.x,wv?0:lg,p.z,mix(1.15,.5,la/13),wv)}wingP=w;
-  if(inp.run&&ldT>.5||ldT>36){liftOff(4);return}
+  if(inp.run&&lbR&&ldT>.5||ldT>36){liftOff(4);return}
   // касание: задние лапы ниже груди, потому что корпус задран
   const sn=Math.sin(Math.max(0,D.pitch)),bx=p.x-f1*4.8*S,bz=p.z-f2*4.8*S,hg=Math.max(cl(surf(bx,bz,p.y-ch*.25),lg-2,lg+2),t.w?WD_:-1e9),hc=p.y-sn*4.8*S-ch-hg;
-  if((hc<.12||la<.30)&&(d<8||ldT>4&&d<30&&lg>.4||t.w))touchDown(Math.min(sp,14),cl(v.y,-9,-1.2),1);else if(la<.0&&!wallOut(lg))p.y=mix(p.y,lg+ch,1-Math.exp(-dt*12))}
+  if((hc<.12||la<.30)&&(d<8||ldT>4&&d<30&&lg>.4&&noEdge(lg)||t.w))touchDown(Math.min(sp,14),cl(v.y,-9,-1.2),1);else if(la<.0&&!wallOut(lg))p.y=mix(p.y,lg+ch,1-Math.exp(-dt*12))}
 function touchDown(sp,v,soft=0){const p=D.p,o=Gd;nsUp(p);const g=surf(p.x,p.z,p.y),ch=CH_(),im=cl(-v/11);ST='ground';GY=Math.max(g,WD_);vf=sp;vy=v;CY=D.yaw;LS_=0;if(!lnd1&&!inp.tc&&mode==='play'&&!bot){lnd1=1;$('hint').textContent=LL('W: дракон идёт туда, куда ведёшь мышь','W: the dragon walks where you point the mouse');$('hint').style.opacity=1;play_t=7}
   const w=g<-1.2,rise=p.y-GY-ch;gV.set(Math.sin(D.yaw)*sp,0,Math.cos(D.yaw)*sp);Object.assign(o,{crT:-1,air:0,pv:0,rv:0,brk:0,id:0,a:'',rs:0,v0:sp,ac:0,spP:inp.up<-.5,wet:0,td:!w&&rise>.25&&rise<4.6?1:0,hold:w?.7:1.15,ro:1.3,sqv:o.sqv+mix(1.2,3.4,im),re:o.re||.4});if(!o.td)o.pv=v*.05;
   if(g<-.4)splash(p,mix(1.3,2.6,cl(sp/20+im*.5)));D.leg.on=false;D.wo=1;shake=Math.max(shake,mix(.10,.55,im)*(soft?.75:1));thump(72,26,.45,mix(.35,.8,im),.8,520);const bx=p.x-D.F.x*3.8*D.DS,bz=p.z-D.F.z*3.8*D.DS;if(g>-.4){dustAt(bx,g,bz,1.2,fl(8+14*im));if(!SUPE)pebs(bx,g,bz,fl(3+10*im),.6+.6*im,D.F.x*sp*.3,D.F.z*sp*.3);if(sp>17)growl(.12,.7,1.1)}SFY=GY+2.7}

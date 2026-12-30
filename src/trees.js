@@ -53,8 +53,20 @@ let NCL=[],ncX=1e9,ncZ=1e9;function nclUp(p){if(Math.hypot(p.x-ncX,p.z-ncZ)<8)re
 const oW_=V();function offWall(p,r){let m=false;nclUp(D.p);if(!NCL.length)return m;hitC(p,r,(n,e,c)=>{if(onRoof(c,p))return;oW_.copy(n).multiplyScalar(Math.min(e,1.2));p.add(oW_);m=true},NCL);return m}
 function offTrunk(p,r){const w=offWall(p,r);return offTr_(p,r)||w}
 function offTr_(p,r){for(const t of TNK){if(p.y<t.y-1||p.y>t.y+t.h*.62)continue;const x=p.x-t.x,z=p.z-t.z,d=Math.hypot(x,z),m=t.rad+r;if(d<m){const e=(m-d)/Math.max(d,.05);p.x+=x*e;p.z+=z*e;return t}}return null}
+// выбитый пролёт летит, кувыркается и ложится
+function railFly(dt){if(!PXF.length)return;for(let i=PXF.length-1;i>=0;i--){const b=PXF[i];b.t+=dt;if(!b.z){b.v.y-=24*dt;b.p.addScaledVector(b.v,dt);pxA.copy(b.w);const w=pxA.length();if(w>.01)b.q.premultiply(pxE.setFromAxisAngle(pxA.multiplyScalar(1/w),w*dt));const g=surf(b.p.x,b.p.z,b.p.y+1.2)+.16;if(b.p.y<g){b.p.y=g;if(b.v.y<-5&&b.n++<3){b.v.y*=-.28;b.v.x*=.55;b.v.z*=.55;b.w.multiplyScalar(.5);dustAt(b.p.x,g,b.p.z,.35,1)}else{b.v.y=0;b.v.x*=Math.exp(-dt*7);b.v.z*=Math.exp(-dt*7);b.w.multiplyScalar(Math.exp(-dt*9));if(Math.abs(b.v.x)+Math.abs(b.v.z)<.15)b.z=1}}}const s=b.t>7?Math.max(0,1-(b.t-7)/1.5):1;POI.setMatrixAt(b.i,s?pm.compose(b.p,b.q,pxS.copy(b.s).multiplyScalar(s)):pxM);if(!s)PXF.splice(i,1)}POI.instanceMatrix.needsUpdate=true}
+/* мраморные перила: дракон их ломает, а не проходит насквозь */
+let pxX=1e9,pxZ=1e9,PXN=[],pxB=0;const pxM=new THREE.Matrix4().makeScale(0,0,0),PXF=[],pxQ=new THREE.Quaternion(),pxE=new THREE.Quaternion(),pxS=V(),pxA=V();
+function railsUp(){if(!pxB)return;pxB=0;PXF.length=0;for(const q of POX)if(!q.on){q.on=1;POI.setMatrixAt(q.i,q.m)}POI.instanceMatrix.needsUpdate=true;pxX=1e9}
+function rails(){const p=D.p;if(Math.hypot(p.x-pxX,p.z-pxZ)>10){pxX=p.x;pxZ=p.z;PXN=POX.filter(q=>q.on&&Math.hypot(q.x-p.x,q.z-p.z)<30)}if(!PXN.length)return;const B=D.bone.uBP.value,gd=ST==='ground',ft=p.y-CH_();let n=0;
+  const hit=(q,x,y0,y1,z,r)=>{if(y1<q.y-.1||y0>q.y+1.45)return false;const dx=x-q.x,dz=z-q.z,u=dx*q.c-dz*q.s,v=dx*q.s+dz*q.c;return Math.abs(v)<r+.15&&Math.abs(u)<q.h+r*.7};
+  for(const q of PXN){if(!q.on)continue;let k=0;
+    if(gd){for(let i=0;i<4&&!k;i++){const f=D.leg.f&&D.leg.f[i];if(f&&f.p&&hit(q,f.p.x,f.p.y,f.p.y+2,f.p.z,.55))k=1}}
+    if(!k&&hit(q,p.x,p.y-1.1,p.y+1,p.z,1.0))k=1;for(let i=CH+3;i<NB-2&&!k;i+=2){const b=B[i];if(b.x!==undefined&&hit(q,b.x,b.y-.45,b.y+.45,b.z,.4))k=1}
+    if(!k)continue;q.on=0;pxB=1;n++;{const b={i:q.i,t:0,n:0,z:0,p:V(),q:new THREE.Quaternion(),s:V(),v:V(D.vel.x*.7+R(-2,2),R(2,5),D.vel.z*.7+R(-2,2)),w:V(R(-4,4),R(-2,2),R(-4,4))};q.m.decompose(b.p,b.q,b.s);PXF.push(b)}pebs(q.x,q.y+.6,q.z,2,.8,D.vel.x*.35,D.vel.z*.35);if(n<4)dustAt(q.x,q.y,q.z,.7,3)}
+  if(n){POI.instanceMatrix.needsUpdate=true;PXN=PXN.filter(q=>q.on);thump(150,60,.22,.35,.5,1500);shake=Math.max(shake,.09)}}
 /* дракон и лес */
-let rusT=0;function forest(dt){frN++;bends(dt);logs(dt);leafStep(dt);rusT-=dt;const p=D.p;
+let rusT=0;function forest(dt){if(mode==='play'){rails();railFly(dt)}frN++;bends(dt);logs(dt);leafStep(dt);rusT-=dt;const p=D.p;
  // листопад вокруг камеры
  if((ambL-=dt)<0){ambL=LITE?.5:.16;const cp=cam.position,a=R(6.283),r=R(6,46),x=cp.x+Math.cos(a)*r,z=cp.z+Math.sin(a)*r;if(cp.y-H(x,z)<60){let b=null;tnear(x,z,9,t=>{if(!b&&t.tp>2&&(t.tp!==3&&t.tp!==4||R()<.3))b=t});if(b){T1.set(b.x+R(-1,1)*b.h*.3,b.y+b.h*R(.5,.95),b.z+R(-1,1)*b.h*.3);leafAt(T1,wind.x,0,wind.z,b.tp,b.ch)}}}
  if(mode!=='play')return;const v=D.vel,gd=ST==='ground',sp=gd?Math.abs(vf):v.length(),low=p.y-Math.max(0,H(p.x,p.z));if(low>46)return;const BP=D.bone.uBP.value,sd=t=>D.X.x*t.x+D.X.z*t.z,pts=[[p,1.55,1,0],[BP[16],1.35,.8,-4],[BP[6],.8,.5,4],[D.mouth,.65,.3,8],[D.tip0,.35,.10,0,1],[D.tip1,.35,.10,0,-1]];TNK.length=0;let den=0;const wash=gd?0:cl(D.flap)*ss(34,7,low);let rus=0;

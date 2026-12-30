@@ -565,7 +565,7 @@ class Pool{constructor(n,def,o){Object.assign(this,o);this.n=n;this.a=[...Array(
     for(const q of this.a){if(q.t>=q.l)continue;q.t+=dt;if(q.t>=q.l){if(q.sm&&Math.random()<q.sm)smoke.add(q,q.vx*.3,q.vy*.3+2.5,q.vz*.3,R(2,3.8),q.s1*.7,q.s1*2.1,.36,0,q.tn);continue}
       q.vx=q.vx*dr+dt*1.5;q.vz=q.vz*dr;q.vy=q.vy*dr+this.lift*dt;if(this.wob){q.vx+=Math.sin(q.t*7+q.sd*50)*this.wob*dt;q.vz+=Math.cos(q.t*6+q.sd*80)*this.wob*dt}q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;
       if(q.col&&(q.k=(q.k|0)+1)%3===0){T4.set(q.x,q.y,q.z);const h=pushOut(T4,.4);if(h&&!h.sea){q.x=T4.x;q.y=T4.y;q.z=T4.z;const d=q.vx*h.x+q.vy*h.y+q.vz*h.z;if(d<0){q.vx-=d*1.2*h.x;q.vy-=d*1.2*h.y;q.vz-=d*1.2*h.z;q.vx*=.6;q.vy=q.vy*.6+4;q.vz*=.6}}}
-      const k=q.t/q.l;A[c*4]=q.x;A[c*4+1]=q.y;A[c*4+2]=q.z;A[c*4+3]=mix(q.s0,q.s1,this.ease?Math.sqrt(k):k);B[c*4]=q.vx;B[c*4+1]=q.vy;B[c*4+2]=q.vz;B[c*4+3]=k;C[c*3]=q.sd;C[c*3+1]=q.h;C[c*3+2]=q.tn;c++}
+      const k=q.t/q.l;A[c*4]=q.x;A[c*4+1]=q.y;A[c*4+2]=q.z;A[c*4+3]=mix(q.s0,q.s1,this.ease?Math.sqrt(k):k);B[c*4]=q.vx;B[c*4+1]=q.vy;B[c*4+2]=q.vz;B[c*4+3]=k;C[c*3]=q.sd;C[c*3+1]=this.ease&&A[c*4+3]>1.2?q.h*(.10+.90*ss(12,40,Math.hypot(q.x-U.uCam.value.x,q.y-U.uCam.value.y,q.z-U.uCam.value.z)-A[c*4+3]*.5)):q.h;C[c*3+2]=q.tn;c++}
     this.g.instanceCount=c;for(const b of[this.iA,this.iB,this.iC]){b.clearUpdateRanges();b.addUpdateRange(0,c*b.itemSize);b.needsUpdate=true}}
   clear(){for(const q of this.a)q.t=q.l=1}}
 const smoke=new Pool(LITE?600:1500,{SMOKE:1},{drag:.7,lift:1.2,wob:1.5,ease:1,ord:1}),flame=new Pool(LITE?1300:4200,{},{drag:1.15,lift:5,wob:8,ord:2}),spark=new Pool(LITE?900:3600,{SPARK:1},{drag:.9,lift:1.5,wob:34,ord:3});
